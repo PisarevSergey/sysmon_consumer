@@ -1,16 +1,19 @@
-use windows::Win32::Foundation::{CloseHandle, GENERIC_READ};
+use windows::Win32::Foundation;
+use windows::Win32::Foundation::GENERIC_READ;
 use windows::Win32::Storage::FileSystem;
 use windows::Win32::Storage::FileSystem::{
     FILE_FLAG_OVERLAPPED, FILE_SHARE_DELETE, FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING,
 };
-use windows::core::w;
+use windows::core::PCWSTR;
+
+use sysmon_common::CENTRAL_WIN32_NAME;
+
+const CENTRAL_PATH: PCWSTR = PCWSTR::from_raw(CENTRAL_WIN32_NAME.as_ptr());
 
 fn main() {
-    let s = w!("test_string");
-
     let central = match unsafe {
         FileSystem::CreateFileW(
-            s,
+            CENTRAL_PATH,
             GENERIC_READ.0,
             FILE_SHARE_DELETE | FILE_SHARE_READ | FILE_SHARE_WRITE,
             None,
@@ -26,5 +29,5 @@ fn main() {
         }
     };
 
-    let _ = unsafe { CloseHandle(central) };
+    let _ = unsafe { Foundation::CloseHandle(central) };
 }
