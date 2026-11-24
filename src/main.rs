@@ -1,3 +1,5 @@
+use scopeguard::defer;
+
 use windows::Win32::Foundation;
 use windows::Win32::Foundation::GENERIC_READ;
 use windows::Win32::Storage::FileSystem;
@@ -28,6 +30,7 @@ fn main() {
             return;
         }
     };
-
-    let _ = unsafe { Foundation::CloseHandle(central) };
+    defer!(unsafe {
+        let _ = Foundation::CloseHandle(central);
+    });
 }
