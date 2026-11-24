@@ -1,0 +1,3 @@
+[submodule "win-rust-drivers"]
+	path = win-rust-drivers
+	url = https://github.com/PisarevSergey/win-rust-drivers.git
