@@ -1,14 +1,16 @@
 use scopeguard::defer;
 
 use windows::Win32::Foundation;
-use windows::Win32::Foundation::GENERIC_READ;
+use windows::Win32::Foundation::{GENERIC_READ, HANDLE};
 use windows::Win32::Storage::FileSystem;
 use windows::Win32::Storage::FileSystem::{
     FILE_FLAG_OVERLAPPED, FILE_SHARE_DELETE, FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING,
 };
+use windows::Win32::System::IO;
+
 use windows::core::PCWSTR;
 
-use sysmon_common::CENTRAL_WIN32_NAME;
+use sysmon_common::{CENTRAL_WIN32_NAME, IOCTL_CENTRAL_GET_EVENT};
 
 const CENTRAL_PATH: PCWSTR = PCWSTR::from_raw(CENTRAL_WIN32_NAME.as_ptr());
 
@@ -33,4 +35,30 @@ fn main() {
     defer!(unsafe {
         let _ = Foundation::CloseHandle(central);
     });
+
+    print_events(central);
+}
+
+fn print_events(central: HANDLE) {
+    loop {
+        let mut bytes_returned = 0;
+        let res = unsafe {
+            IO::DeviceIoControl(
+                central,
+                IOCTL_CENTRAL_GET_EVENT,
+                None,
+                0,
+                None,
+                0,
+                Some(&raw mut bytes_returned),
+                None,
+            )
+        };
+        match res {
+            Ok(_) => {}
+            Err(err) => {
+                eprintln!("DeviceIoControl failed with error '{err}'")
+            }
+        };
+    }
 }
