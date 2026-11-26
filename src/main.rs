@@ -59,10 +59,34 @@ fn print_events(central: HANDLE) {
             )
         };
         match res {
-            Ok(_) => {}
+            Ok(_) => {
+                report_event(event);
+            }
             Err(err) => {
                 eprintln!("DeviceIoControl failed with error '{err}'")
             }
         };
+    }
+}
+
+fn report_event(event: CentralEvent) {
+    match event {
+        CentralEvent::ProcessEvent(proc_event) => {
+            report_process_event(proc_event);
+        }
+        _ => {
+            eprintln!("unexpected event type")
+        }
+    }
+}
+
+fn report_process_event(proc_event: sysmon_common::ProcessEvent) {
+    match proc_event {
+        sysmon_common::ProcessEvent::Start(proc_start) => {
+            println!("{}: process start", proc_start.pid);
+        }
+        sysmon_common::ProcessEvent::Exit(proc_exit) => {
+            println!("{}: process exit", proc_exit.pid)
+        }
     }
 }
