@@ -1,3 +1,6 @@
+use std::ffi::c_void;
+use std::mem;
+
 use scopeguard::defer;
 
 use windows::Win32::Foundation;
@@ -10,7 +13,7 @@ use windows::Win32::System::IO;
 
 use windows::core::PCWSTR;
 
-use sysmon_common::{CENTRAL_WIN32_NAME, IOCTL_CENTRAL_GET_EVENT};
+use sysmon_common::{CENTRAL_WIN32_NAME, CentralEvent, IOCTL_CENTRAL_GET_EVENT};
 
 const CENTRAL_PATH: PCWSTR = PCWSTR::from_raw(CENTRAL_WIN32_NAME.as_ptr());
 
@@ -41,6 +44,7 @@ fn main() {
 
 fn print_events(central: HANDLE) {
     loop {
+        let mut event = CentralEvent::default();
         let mut bytes_returned = 0;
         let res = unsafe {
             IO::DeviceIoControl(
@@ -48,8 +52,8 @@ fn print_events(central: HANDLE) {
                 IOCTL_CENTRAL_GET_EVENT,
                 None,
                 0,
-                None,
-                0,
+                Some(&raw mut event as *mut c_void),
+                mem::size_of_val(&event) as u32,
                 Some(&raw mut bytes_returned),
                 None,
             )
